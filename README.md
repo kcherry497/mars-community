@@ -10,6 +10,30 @@ Each account can choose a default model for new chats. The initial choice is Dee
 
 When you attach a file, MARS sends that turn to GLM-5.3 Flash. The next plain-text message uses your chat model again. Images can be sent directly to Oathbreaker. For DOCX, XLSX, text and PDF uploads, the server can extract document text or cell values and send them as tool results. English OCR covers up to six scanned pages per PDF. For longer scans, split the document into smaller files.
 
+## Run the server with Docker
+
+On a Linux **amd64** host, save your Oathbreaker API key in a private file called `provider.key` and set its permissions to `0600`. Set `MARS_ADDRESS` to the host's stable LAN or Tailscale IPv4 address. Use the same address and ordered account list when recreating the container.
+
+```sh
+export MARS_ADDRESS=192.168.50.20
+docker pull ghcr.io/kcherry497/mars-server:latest
+docker run -d --name mars --restart unless-stopped \
+  -p "$MARS_ADDRESS:8443:8443" -e MARS_ADDRESS -e MARS_USERS=owner \
+  --mount type=bind,src="$PWD/provider.key",dst=/run/mars-private/provider.key,readonly \
+  -v mars-config:/etc/mars -v mars-state:/var/lib \
+  ghcr.io/kcherry497/mars-server:latest
+docker logs -f mars
+```
+
+The first start downloads checksum-pinned Electron archives and packages the Windows and Linux clients for your address. When the log says **MARS ready**, copy the public CA and issue a single-use enrollment code:
+
+```sh
+docker cp mars:/etc/mars/tls/ca.crt ./mars-ca.crt
+docker exec -it mars mars-enroll owner
+```
+
+Trust the CA on your client as described below, then open **https://YOUR-ADDRESS:8443/** for the web app or **https://YOUR-ADDRESS:8443/downloads/** for desktop installers. To create several isolated accounts, set `MARS_USERS=alice,bob` on first start. Preserve **both** named volumes together when backing up or upgrading. Each published build also has a `sha-<full-git-commit>` tag.
+
 ## Install on a fresh VM
 
 Use Ubuntu Server 24.04 LTS **x86-64** with systemd, outbound Internet, and a stable private IPv4 address reachable from the client. A bridged VM or a routed private network works. A VM behind hypervisor NAT needs additional network configuration. The installer uses TCP 8443 and leaves firewall and router rules under your control. The initial provider is Oathbreaker. A funded key is required. Installation makes one small billable test request each time.
