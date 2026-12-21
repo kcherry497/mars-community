@@ -27,3 +27,23 @@ try {
     throw Error("No model reply. Check network access, the provider key and balance, then rerun.");
   console.log("Model replied through the installed service.");
 } finally { await request(path,"DELETE"); }
+
+// A cold catalog request can exceed the gateway timeout even after OpenCode has
+// answered a prompt. Warm the same route as the app before reporting readiness.
+for (const [index, name] of (users as string[]).entries()) {
+  const account = "mars-u-" + name;
+  const url = new URL("/config/providers", "http://127.0.0.1:" + (18801 + index));
+  url.searchParams.set("directory", "/var/lib/" + account + "/workspace");
+  const secret = readFileSync("/etc/mars/" + account + "/internal.key", "utf8");
+  const headers = { authorization: "Basic " + btoa("opencode:" + secret) };
+  for (const timeout of [120000, 15000]) {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
+    if (!response.ok) throw Error("Catalog unavailable for " + name + ": HTTP " + response.status);
+    const { providers } = await response.json();
+    const catalog = providers.find((p: { id: string }) => p.id === providerID)?.models;
+    if (!catalog || !Object.keys(config.provider[providerID].models).every(id => Object.hasOwn(catalog, id))) {
+      throw Error("Installed model catalog is incomplete for " + name);
+    }
+  }
+}
+console.log("Model catalogs are ready for all installed accounts.");
