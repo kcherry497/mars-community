@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import type { ToolsConfig } from "./config.ts";
 import { ToolError } from "./errors.ts";
 import { sniffImage } from "./images.ts";
+import { readOffice } from "./office.ts";
+import { ocrPdfPage, OCR_PAGE_LIMIT } from "./ocr.ts";
 import { resolveInput } from "./paths.ts";
 import { extractPdfText, PDF_DEFAULTS, type PdfTextOptions } from "./pdftext.ts";
 
@@ -100,15 +102,39 @@ export async function readText(cfg: ToolsConfig, rawPath: string, opts: ReadText
   let rawLines: string[];
   let note = "";
   if (isPdf(bytes)) {
-    const pdf = await extractPdfText(bytes, opts.pdf ?? PDF_DEFAULTS);
+    const limits = opts.pdf ?? PDF_DEFAULTS;
+    const pdf = await extractPdfText(bytes, limits);
+    let remaining = Math.max(0, limits.maxChars - pdf.pages.reduce((n, page) => n + page.length, 0));
+    let scanned = 0;
+    let skipped = false;
+    const failed: number[] = [];
+    for (let i = 0; i < pdf.pages.length; i++) {
+      if (pdf.pages[i]?.trim()) continue;
+      if (!remaining) { pdf.truncated = true; break; }
+      if (scanned >= OCR_PAGE_LIMIT) { skipped = true; continue; }
+      scanned++;
+      try {
+        const text = await ocrPdfPage(file.abs, i + 1);
+        pdf.pages[i] = text.slice(0, remaining);
+        if (text.length > remaining) pdf.truncated = true;
+        remaining -= pdf.pages[i]!.length;
+      } catch { failed.push(i + 1); }
+    }
     if (pdf.pages.every((t) => t.trim() === "")) {
-      return `${file.rel}: PDF with ${plural(pdf.totalPages, "page")} but no extractable text (it may be a scan or contain only images).`;
+      if (failed.length) throw new ToolError(`PDF OCR failed on pages ${failed.join(", ")}. Check that poppler-utils and tesseract-ocr are installed or upload a page image.`);
+      return `${file.rel}: PDF with ${plural(pdf.totalPages, "page")} but no extractable text (it may be a scan or contain only images).` + (skipped ? ` OCR examined the first ${OCR_PAGE_LIMIT} scanned pages.` : "");
     }
     kind = `PDF, ${plural(pdf.totalPages, "page")}`;
     if (pdf.pages.length < pdf.totalPages || pdf.truncated) {
       note = `\n[Only the text of the first ${pdf.pages.length} of ${pdf.totalPages} pages could be read${pdf.truncated ? " (text limit reached)" : ""}.]`;
     }
     rawLines = splitLines(pdf.pages.map((text, i) => `[page ${i + 1}]\n${text.trimEnd()}`).join("\n"));
+    if (skipped) note += `\n[OCR limited to the first ${OCR_PAGE_LIMIT} scanned pages. Upload further pages separately.]`;
+    if (failed.length) note += `\n[OCR failed on pages ${failed.join(", ")}. Upload those pages as images if needed.]`;
+  } else if (/\.(docx|xlsx)$/i.test(file.rel) && bytes[0] === 80 && bytes[1] === 75) {
+    const spreadsheet = /\.xlsx$/i.test(file.rel);
+    kind = spreadsheet ? "spreadsheet" : "document";
+    rawLines = splitLines(await readOffice(file.abs, spreadsheet));
   } else {
     const image = sniffImage(bytes);
     if (image) throw new ToolError(`${file.rel} is an image (${image}), not text; use describe_image to look at it`);

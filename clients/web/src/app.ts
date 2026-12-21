@@ -52,6 +52,7 @@ const ui = {
   badge: byId("run-badge"),
   conn: byId("conn"),
   model: byId<HTMLSelectElement>("model"),
+  defaultModel: byId<HTMLSelectElement>("default-model"),
   messages: byId("messages"),
   toast: byId("toast"),
   composerForm: byId<HTMLFormElement>("composer"),
@@ -85,7 +86,7 @@ const slot = new StreamSlot(makeStream);
 const ensureSession = createEnsureSession({
   currentId: () => state.currentId,
   epoch: () => state.epoch,
-  create: createSession,
+  create: () => createSession(newChatOverride),
   adopt: (id) => {
     state.currentId = id;
     transcript.sessionId = id;
@@ -158,6 +159,8 @@ function renderSidebar(): void {
     erase: (id) => void archiveSession(id, true),
   });
 }
+
+let newChatOverride: ModelRef | undefined;
 
 function selectedModel(): ModelRef | undefined {
   const m = state.models.find((x) => modelKey(x) === ui.model.value);
@@ -277,12 +280,15 @@ ui.offlineRetry.addEventListener("click", () => startup.retryNow());
 
 async function loadApp(): Promise<void> {
   const token=localStorage.getItem(TOKEN_KEY);
-  const [{ sessions }, { models }] = await Promise.all([api.listSessions(), api.models()]);
+  const [{ sessions }, { models, defaultModel }] = await Promise.all([api.listSessions(), api.models()]);
   if(token!==localStorage.getItem(TOKEN_KEY))return;
   state.sessions = sessions;
   state.models = models;
   showApp();
-  renderModelPicker(ui.model, models, null);
+  renderModelPicker(ui.model, models, defaultModel ?? null);
+  renderModelPicker(ui.defaultModel, models, defaultModel ?? null);
+  ui.defaultModel.disabled = defaultModel === undefined;
+  ui.defaultModel.dataset.saved = ui.defaultModel.value;
   renderSidebar();
   const fromHash = location.hash.slice(1);
   const target = sessions.find((s) => s.id === fromHash)?.id ?? sessions[0]?.id ?? null;
@@ -294,7 +300,9 @@ function showNoSession(): void {
   resetView();
   state.currentId = null;
   transcript.sessionId = null;
+  newChatOverride = undefined;
   ui.title.textContent = "New chat";
+  ui.model.value = ui.defaultModel.value;
   transcript.showEmpty("Type a message, paste an image, or drop files to start.");
   renderSidebar();
 }
@@ -414,8 +422,8 @@ async function refreshAfterRun(id: string): Promise<void> {
   }
 }
 
-async function createSession(): Promise<string> {
-  const { session } = await api.createSession({ model: selectedModel() });
+async function createSession(model?: ModelRef): Promise<string> {
+  const { session } = await api.createSession(model ? { model } : {});
   upsertSession(session);
   return session.id;
 }
@@ -457,10 +465,29 @@ ui.newChat.addEventListener("click", async () => {
   }
 });
 
+ui.defaultModel.addEventListener("change", async () => {
+  const model = state.models.find(m => modelKey(m) === ui.defaultModel.value);
+  if (!model) return;
+  ui.defaultModel.disabled = true;
+  try {
+    await api.setDefaultModel({ providerID: model.providerID, modelID: model.modelID });
+    ui.defaultModel.dataset.saved = modelKey(model);
+    if (!state.currentId) {
+      newChatOverride = undefined;
+      ui.model.value = modelKey(model);
+    }
+  } catch (err) {
+    ui.defaultModel.value = ui.defaultModel.dataset.saved ?? "";
+    toast(`Could not save default: ${errorText(err)}`);
+  } finally {
+    ui.defaultModel.disabled = false;
+  }
+});
 ui.model.addEventListener("change", async () => {
   const model = selectedModel();
   const s = current();
-  if (!model || !s) return; // no session yet: used when the session is created
+  if (!model) return;
+  if (!s) { newChatOverride = model; return; }
   try {
     upsertSession((await api.updateSession(s.id, { model })).session);
   } catch (err) {

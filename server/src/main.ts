@@ -8,6 +8,7 @@ import { LIMITS, type CreateSessionRequest, type EventsPage, type ReadyResponse,
 import { probeHarness } from "../../scripts/probe-opencode.ts";
 import { listArtifacts, serveArtifact, serveSessionFile, ArtifactWatcher } from "./artifacts.ts";
 import { bearerToken, verifyToken } from "./auth.ts";
+import { ATTACHMENT_PROCESSOR } from "./attachment-routing.ts";
 import { loadConfig, type GatewayConfig } from "./config.ts";
 import { openDb } from "./db.ts";
 import { DEFAULT_SSE_MAX_BYTES, EventLog, sseResponse } from "./events.ts";
@@ -190,12 +191,14 @@ export function createGateway(deps: GatewayDeps): Gateway {
     }, { serveWhenAuthUnavailable: true })
     .add("GET", "/v1/models", async () => {
       try {
-        return json({ models: await harness.listModels() });
+        return json({ models: await harness.listModels(), defaultModel: sessions.defaultModel() });
       } catch (err) {
         log(`listModels failed, serving configured models: ${(err as Error).message}`);
-        return json({ models: config.models });
+        return json({ models: config.models, defaultModel: sessions.defaultModel() });
       }
     })
+    .add("PUT", "/v1/preferences/default-model", async ({ req }) =>
+      json({ defaultModel: sessions.setDefaultModel(await readJson<unknown>(req, config.maxJsonBodyBytes)) }))
     .add("GET", "/v1/sessions", () => json({ sessions: sessions.list() }))
     .add("POST", "/v1/sessions", async ({ req }) => {
       const body = await readJson<CreateSessionRequest>(req, config.maxJsonBodyBytes);
@@ -251,7 +254,8 @@ export function createGateway(deps: GatewayDeps): Gateway {
           if (remaining) uploadsInProgress.set(id, remaining);
           else uploadsInProgress.delete(id);
         });
-      if (attachment.mime.startsWith("image/") && deps.warmVision && !warmingVision) {
+      const cloudProcessor = sessions.row(id).provider_id === "oathbreaker" && sessions.modelInfo(ATTACHMENT_PROCESSOR)?.vision;
+      if (attachment.mime.startsWith("image/") && !cloudProcessor && deps.warmVision && !warmingVision) {
         warmingVision = true;
         void deps.warmVision()
           .catch(() => log("vision preload unavailable; image requests will load the model on demand"))

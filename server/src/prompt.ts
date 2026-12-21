@@ -13,7 +13,7 @@ export function attachmentNote(sessionId: string, attachments: readonly Attachme
   return [
     `[Attached files — session folder sessions/${sessionId}/]`,
     ...lines,
-    `Use the describe_image tool to look at images. Use the read_text tool to read text files and PDFs. Save any files you create under sessions/${sessionId}/outputs/.`,
+    `Inspect attached images directly when visible. Otherwise use describe_image. Use read_text for documents, spreadsheets and PDFs, including scanned PDFs. Save any files you create under sessions/${sessionId}/outputs/.`,
   ].join("\n");
 }
 
@@ -21,7 +21,7 @@ export function attachmentNote(sessionId: string, attachments: readonly Attachme
 export function sessionSystemPrompt(sessionId: string): string {
   return [
     `This conversation's files live in sessions/${sessionId}/ (inputs/ for uploads).`,
-    "Read text files and PDFs there with the read_text tool and look at images with describe_image.",
+    "Read text files and PDFs there with the read_text tool and inspect attached images directly when visible. Use describe_image for images available only by path.",
     "When the signed-in user references another MARS chat by session ID or file path, you may list and read files there.",
     `Save any files you create under sessions/${sessionId}/outputs/.`,
   ].join(" ");

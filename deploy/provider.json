@@ -9,28 +9,129 @@
         "apiKey": "{file:/run/credentials/UNIT/oathbreaker}"
       },
       "models": {
+        "oathbreaker-deepseek-v4.1-flash-1214": {
+          "name": "DeepSeek V4.1 Flash 12/14",
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 524288,
+            "output": 32768
+          }
+        },
         "oathbreaker-deepseek-v4.1-flash": {
           "name": "DeepSeek V4.1 Flash",
           "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 262144,
-            "output": 16384
+            "context": 524288,
+            "output": 32768
+          }
+        },
+        "oathbreaker-deepseek-v4.1-flash-fast": {
+          "name": "DeepSeek V4.1 Flash Fast",
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 524288,
+            "output": 32768
           }
         },
         "oathbreaker-glm-5.3": {
           "name": "GLM-5.3",
           "tool_call": true,
+          "attachment": false,
+          "modalities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 262144,
-            "output": 16384
+            "context": 1048576,
+            "output": 32768
+          }
+        },
+        "oathbreaker-glm-5.3-flash": {
+          "name": "GLM-5.3 Flash",
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 32768
           }
         },
         "oathbreaker-kimi-k3.1-pro": {
           "name": "Kimi K3.1 Pro",
           "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 262144,
-            "output": 16384
+            "context": 524288,
+            "output": 24576
+          }
+        },
+        "oathbreaker-qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B",
+          "tool_call": true,
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 524288,
+            "output": 24576
           }
         }
       }
@@ -39,7 +140,7 @@
   "disabled_providers": [
     "opencode"
   ],
-  "model": "oathbreaker/oathbreaker-deepseek-v4.1-flash",
+  "model": "oathbreaker/oathbreaker-deepseek-v4.1-flash-1214",
   "share": "disabled",
   "autoupdate": false,
   "snapshot": false,

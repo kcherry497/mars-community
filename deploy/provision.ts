@@ -48,7 +48,8 @@ for(const [index,name] of settings.users.entries()) {
     "Environment=OPENCODE_DISABLE_EXTERNAL_SKILLS=1","EnvironmentFile="+cfg+"/model.env",
     "LoadCredential=oathbreaker:"+etc+"/provider.key","ExecStart="+app+"/node_modules/opencode-linux-x64-baseline/bin/opencode serve --hostname 127.0.0.1 --port "+modelPort]);
   const providerID="oathbreaker";
-  const models=Object.entries(provider.provider.oathbreaker.models).map(([modelID,v])=>({providerID,modelID,name:(v as {name:string}).name}));
+  const catalog: Record<string,{name:string;modalities?:{input?:string[]}}> = provider.provider.oathbreaker.models;
+  const models=Object.entries(catalog).map(([modelID,v])=>({providerID,modelID,name:v.name,vision:v.modalities?.input?.includes("image") ?? false}));
   write(cfg+"/gateway.env",["IA_HOST=127.0.0.1","IA_ALLOWLIST=127.0.0.0/8,::1","IA_PORT="+gatewayPort,
     "IA_DATA_DIR="+home+"/data","IA_WORKSPACE="+work,"IA_OPENCODE_URL=http://127.0.0.1:"+modelPort,
     "IA_OPENCODE_PASSWORD="+password,"IA_DEFAULT_MODEL="+provider.model,"IA_MODELS='"+JSON.stringify(models)+"'",""].join("\n"));

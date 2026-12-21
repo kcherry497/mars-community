@@ -14,7 +14,8 @@ Types are in `shared/src/index.ts` and are the source of truth. All JSON. Errors
 |---|---|---|
 | `GET /v1/health` | — | `{ ok: true }` (no auth, no config details) |
 | `GET /v1/ready` | — | `ReadyResponse`; 200 if DB + harness OK, else 503. `checks.vision` is informational and never changes `ready` (see below) |
-| `GET /v1/models` | — | `{ models: ModelInfo[] }` |
+| `GET /v1/models` | — | Catalog plus the account’s effective `defaultModel`. |
+| `PUT /v1/preferences/default-model` | `{ providerID, modelID }` | Saves the default for this account’s new chats. Returns `{ defaultModel }`. |
 | `GET /v1/sessions` | — | `{ sessions: Session[] }` newest `updatedAt` first, non-archived |
 | `POST /v1/sessions` | `CreateSessionRequest` | `{ session: Session }` (201) |
 | `GET /v1/sessions/:id` | — | `{ session: Session, run: Run \| null }` (latest run) |

@@ -4,7 +4,11 @@
 
 MARS (My AI Relay System) runs a private, multi-user chat server on Ubuntu. Each account has its own history, workspace and model process. The installer builds two Electron desktop clients bound to your VM and serves them at its HTTPS download page. The server holds the provider key. Chat content sent for inference goes to Oathbreaker. Web searches and page fetches, when used, send their queries or URLs to the configured Exa service.
 
-**[Download the Ubuntu installer](https://github.com/kcherry497/mars-community/releases/download/v0.1.0-beta.1/mars-community-ubuntu.tar.gz)** · [Beta release and checksum](https://github.com/kcherry497/mars-community/releases/tag/v0.1.0-beta.1)
+**[Download the Ubuntu installer](https://github.com/kcherry497/mars-community/releases/download/v0.2.0-beta.1/mars-community-ubuntu.tar.gz)** · [Beta release and checksum](https://github.com/kcherry497/mars-community/releases/tag/v0.2.0-beta.1)
+
+Each account can choose a default model for new chats. The initial choice is DeepSeek V4.1 Flash 1214. Select a different model for any individual chat. All seven models in the bundled Oathbreaker catalog are available to select.
+
+When you attach a file, MARS sends that turn to GLM-5.3 Flash. The next plain-text message uses your chat model again. Images can be sent directly to Oathbreaker. For DOCX, XLSX, text and PDF uploads, the server can extract document text or cell values and send them as tool results. English OCR covers up to six scanned pages per PDF. For longer scans, split the document into smaller files.
 
 ## Install on a fresh VM
 
@@ -53,6 +57,8 @@ done
 ```
 
 ## Download and sign in
+
+On an iPhone, the browser client is available in Safari at your server’s HTTPS origin. Connect the phone to your LAN or tailnet. For the installer’s private certificate, verify the public CA certificate fingerprint against the VM console before installing it on the phone. Enable trust under **Settings → General → About → Certificate Trust Settings**. Keep the CA private key on the VM. [Apple’s certificate trust instructions](https://support.apple.com/en-us/102390)
 
 1. Open the exact `https://<VM-address>:8443/downloads/` link printed by the installer.
 2. Download and run **MARS-Setup.exe** on Windows x64, or install the Linux package with `sudo apt install ./mars-desktop-amd64.deb` on an amd64 Ubuntu desktop. Launch **MARS** from the application menu. The Windows package is unsigned, so Windows may display a publisher warning. The page also links to the browser client.

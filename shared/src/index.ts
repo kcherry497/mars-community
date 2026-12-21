@@ -213,6 +213,8 @@ export const ACCEPTED_UPLOAD_MIMES = [
   "image/gif",
   "image/heic",
   "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "text/plain",
 ] as const;
 

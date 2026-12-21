@@ -3,6 +3,7 @@ import type {
   CreateSessionRequest,
   EventsPage,
   ModelInfo,
+  ModelRef,
   Run,
   Session,
   SubmitMessageRequest,
@@ -102,7 +103,11 @@ export class Api {
     return (await (await this.send(path, init)).json()) as T;
   }
 
-  models(): Promise<{ models: ModelInfo[] }> {
+  setDefaultModel(model: ModelRef): Promise<{ defaultModel: ModelRef }> {
+    return this.json("PUT", "/v1/preferences/default-model", model);
+  }
+
+  models(): Promise<{ models: ModelInfo[]; defaultModel?: ModelRef | null }> {
     return this.json("GET", "/v1/models");
   }
 

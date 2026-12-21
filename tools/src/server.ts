@@ -127,7 +127,7 @@ export function buildServer(cfg: ToolsConfig): McpServer {
   server.registerTool(
     "read_text",
     {
-      description: `Read a text file (txt, md, csv, json, ...) or the text of a PDF from a session folder, a window of lines at a time (at most ${MAX_LINES_CAP} lines and about ${Math.round(MAX_OUTPUT_BYTES / 1000)} KB per call). When more is left, the answer ends with the start_line to use next. Images are refused (use describe_image). ${PATH_NOTE}`,
+      description: `Read a text file (txt, md, csv, json, ...) or a DOCX, XLSX or PDF (including English OCR on scanned pages) from a session folder, a window of lines at a time (at most ${MAX_LINES_CAP} lines and about ${Math.round(MAX_OUTPUT_BYTES / 1000)} KB per call). When more is left, the answer ends with the start_line to use next. Images are refused (use describe_image). ${PATH_NOTE}`,
       inputSchema: {
         path: z.string(),
         start_line: z.number().int().min(1).optional(),
