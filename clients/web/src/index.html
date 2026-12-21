@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MARS</title>
+    <!-- Bundled files, not data: URLs or other hosts: the gateway's CSP is default-src 'self'. -->
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./logo.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="login" class="login" hidden>
+      <form id="login-form" class="login-card">
+        <div class="brand">
+          <img class="brand-logo" src="./logo.png" width="72" height="72" alt="" />
+          <h1 class="brand-name">MARS</h1>
+          <p class="brand-subtitle">My AI Relay System</p>
+        </div>
+        <label for="account-name" id="account-name-label" hidden>Username</label>
+        <input id="account-name" autocomplete="username" hidden />
+        <label for="account-code" id="account-code-label" hidden>Setup or recovery code</label>
+        <input id="account-code" autocomplete="one-time-code" hidden />
+        <label for="login-token" id="login-secret-label">Device token</label>
+        <input id="login-token" type="password" autocomplete="current-password" required />
+        <p id="login-error" class="login-error" hidden></p>
+        <button id="login-submit" type="submit" class="btn btn-primary">Sign in</button>
+        <button id="account-email" type="button" class="btn btn-ghost" hidden>Email me a code</button>
+        <button id="account-reset" type="button" class="btn btn-ghost" hidden>Set or reset password</button>
+      </form>
+    </div>
+
+    <div id="offline" class="login" hidden>
+      <div class="login-card" role="alert">
+        <h1>MARS</h1>
+        <p id="offline-message" class="offline-message"></p>
+        <p id="offline-retry-in" class="muted"></p>
+        <button id="offline-retry" type="button" class="btn btn-primary">Retry now</button>
+        <button id="offline-sign-out" type="button" class="btn btn-ghost">Sign out</button>
+      </div>
+    </div>
+
+    <div id="app" class="app" hidden>
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand">
+            <img class="brand-logo" src="./logo.png" width="72" height="72" alt="" />
+            <strong class="brand-name">MARS</strong>
+            <p class="brand-subtitle">My AI Relay System</p>
+          </div>
+          <button id="new-chat" class="btn btn-primary">New chat</button>
+        </div>
+        <ul id="session-list" class="session-list"></ul>
+        <div class="sidebar-bottom">
+          <button id="sign-out" class="btn btn-ghost">Sign out</button>
+        </div>
+      </aside>
+      <div id="scrim" class="scrim"></div>
+
+      <main id="chat" class="chat">
+        <header class="chat-header">
+          <button id="menu" class="icon-btn menu-btn" aria-label="Chats">☰</button>
+          <h2 id="chat-title" class="chat-title">MARS</h2>
+          <span id="run-badge" class="badge" hidden></span>
+          <span id="conn" class="conn" title="Event stream"></span>
+          <select id="model" class="model-select" aria-label="Model"></select>
+        </header>
+
+        <section id="messages" class="messages" aria-live="polite"></section>
+
+        <div id="toast" class="toast" hidden></div>
+
+        <form id="composer" class="composer">
+          <div id="chips" class="chips" hidden></div>
+          <div class="composer-row">
+            <button id="attach" type="button" class="icon-btn" title="Attach files" aria-label="Attach files">📎</button>
+            <input id="file-input" type="file" multiple hidden />
+            <textarea id="input" rows="1" placeholder="Message… (paste images or files)"></textarea>
+            <button id="stop" type="button" class="btn btn-danger" hidden>Stop</button>
+            <button id="send" type="submit" class="btn btn-primary">Send</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

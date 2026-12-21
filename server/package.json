@@ -1,0 +1,9 @@
+{
+  "name": "@ia/server",
+  "private": true,
+  "type": "module",
+  "main": "src/main.ts",
+  "dependencies": {
+    "@ia/shared": "workspace:*"
+  }
+}

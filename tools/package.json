@@ -1,0 +1,17 @@
+{
+  "name": "@ia/tools",
+  "private": true,
+  "type": "module",
+  "main": "src/server.ts",
+  "dependencies": {
+    "@jimp/wasm-webp": "2.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@resvg/resvg-js": "^2.6.2",
+    "heic-decode": "^2.1.0",
+    "jimp": "^2.3.1",
+    "marked": "^18.4.2",
+    "pdfkit": "^0.21.0",
+    "unpdf": "2.2.3",
+    "zod": "^4.6.7"
+  }
+}

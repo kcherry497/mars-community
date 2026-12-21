@@ -1,0 +1,91 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "oathbreaker": {
+      "name": "OathBreaker",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://oathbreaker.ai/v1",
+        "apiKey": "{file:/run/credentials/UNIT/oathbreaker}"
+      },
+      "models": {
+        "oathbreaker-deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "tool_call": true,
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
+        },
+        "oathbreaker-glm-5.3": {
+          "name": "GLM-5.3",
+          "tool_call": true,
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
+        },
+        "oathbreaker-kimi-k3.1-pro": {
+          "name": "Kimi K3.1 Pro",
+          "tool_call": true,
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
+        }
+      }
+    }
+  },
+  "disabled_providers": [
+    "opencode"
+  ],
+  "model": "oathbreaker/oathbreaker-deepseek-v4.1-flash",
+  "share": "disabled",
+  "autoupdate": false,
+  "snapshot": false,
+  "permission": {
+    "*": "deny",
+    "bash": "deny",
+    "edit": "deny",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "task": "deny",
+    "question": "deny",
+    "external_directory": "deny",
+    "read": "deny",
+    "glob": "deny",
+    "grep": "deny",
+    "list": "deny",
+    "lsp": "deny",
+    "skill": "deny",
+    "doom_loop": "ask",
+    "todowrite": "allow",
+    "invalid": "allow",
+    "ia_*": "allow",
+    "publicweb_web_search_exa": "allow",
+    "publicweb_web_fetch_exa": "allow"
+  },
+  "mcp": {
+    "publicweb": {
+      "type": "remote",
+      "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa",
+      "oauth": false,
+      "enabled": true,
+      "timeout": 30000
+    },
+    "ia": {
+      "type": "local",
+      "command": [
+        "/usr/bin/env",
+        "-i",
+        "PATH=/opt/mars/bin:/usr/bin:/bin",
+        "HOME=HOME_PATH",
+        "IA_WORKSPACE=WORK_PATH",
+        "/opt/mars/bin/bun",
+        "/opt/mars/current/tools/src/server.ts"
+      ],
+      "enabled": true,
+      "timeout": 150000
+    }
+  }
+}

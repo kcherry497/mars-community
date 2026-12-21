@@ -1,0 +1,6 @@
+{
+  "name": "@ia/shared",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

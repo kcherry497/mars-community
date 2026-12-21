@@ -1,0 +1,23 @@
+{
+  "name": "mars-community",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "tools",
+    "clients/web"
+  ],
+  "scripts": {
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.12",
+    "@types/pdfkit": "^0.17.7",
+    "typescript": "5.9.3",
+    "@ia/shared": "workspace:*"
+  },
+  "dependencies": {
+    "opencode-linux-x64-baseline": "1.19.6"
+  }
+}
