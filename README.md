@@ -58,6 +58,8 @@ done
 
 ## Download and sign in
 
+For a MARS mobile build with **Scan enrollment QR**, run `sudo mars-enroll --qr owner` in a private terminal on the VM. On the phone, select this server’s HTTPS address and scan the displayed QR from the sign-in screen. Choose your password to finish enrollment. Issuing a new code replaces the previous one for that account.
+
 On an iPhone, the browser client is available in Safari at your server’s HTTPS origin. Connect the phone to your LAN or tailnet. For the installer’s private certificate, verify the public CA certificate fingerprint against the VM console before installing it on the phone. Enable trust under **Settings → General → About → Certificate Trust Settings**. Keep the CA private key on the VM. [Apple’s certificate trust instructions](https://support.apple.com/en-us/102390)
 
 1. Open the exact `https://<VM-address>:8443/downloads/` link printed by the installer.

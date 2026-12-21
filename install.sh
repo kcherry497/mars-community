@@ -14,7 +14,7 @@ cache=/var/cache/mars-installer
 install -d -m 0755 "$base"/{bin,releases} "$etc" "$etc/tls"
 install -d -m 0700 "$cache"
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip jq nsis openssl git ripgrep nodejs poppler-utils tesseract-ocr tesseract-ocr-eng
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl unzip jq nsis openssl git ripgrep nodejs poppler-utils tesseract-ocr tesseract-ocr-eng qrencode
 if [[ ! -s $etc/settings.json ]]; then
   address=${MARS_ADDRESS:-$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++)if($i=="src"){print $(i+1);exit}}')}
   users=${MARS_USERS:-owner}
