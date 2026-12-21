@@ -33,7 +33,11 @@ address=$(jq -er .address "$etc/settings.json")
 origin="https://$address:8443"
 if [[ ! -s $etc/provider.key ]]; then
   if [[ -n ${MARS_KEY_FILE:-} ]]; then IFS= read -r key < "$MARS_KEY_FILE" || [[ -n $key ]]
-  else read -rsp 'Oathbreaker API key: ' key </dev/tty; echo; fi
+  else
+    printf '%s\n' 'Oathbreaker creator code for MARS: myairelaysystem (reserved, activation pending).' >/dev/tty
+    read -rsp 'Oathbreaker API key: ' key </dev/tty
+    echo
+  fi
   [[ $key =~ ^[[:graph:]]+$ ]] || { echo "Empty or invalid key." >&2; exit 1; }
   (umask 077; printf '%s' "$key" > "$etc/provider.tmp")
   unset key
