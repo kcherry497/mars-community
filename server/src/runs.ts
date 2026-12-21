@@ -21,6 +21,7 @@ import { ACTIVE_STATUSES, correctiveKey, type SessionStore } from "./sessions.ts
 import type { DetectorInput, SupervisorProfile, TurnMonitor, Verdict } from "./supervisor/types.ts";
 import { autoTitle, DEFAULT_SESSION_TITLE } from "./sessions.ts";
 import { loadAttachments } from "./uploads.ts";
+import { ATTACHMENT_PROCESSOR, prepareImageParts } from "./attachment-routing.ts";
 
 export type MonitorFactory = (profile: SupervisorProfile, startedAt: number, restored?: unknown) => TurnMonitor;
 
@@ -284,7 +285,7 @@ export class RunManager {
   async submit(sessionId: string, body: unknown): Promise<SubmitMessageResponse> {
     const req = validateSubmit(body);
     const session = this.o.sessions.row(sessionId);
-    const model = this.o.sessions.resolveModel(req.model, { providerID: session.provider_id, modelID: session.model_id });
+    const selected = this.o.sessions.resolveModel(req.model, { providerID: session.provider_id, modelID: session.model_id });
     const digest = createHash("sha256").update(JSON.stringify([req.text, req.attachmentIds, req.model ?? null])).digest("hex");
     const { db, events } = this.o;
 
@@ -301,6 +302,8 @@ export class RunManager {
         const busy = db.query<{ id: string }, [string]>(`SELECT id FROM runs WHERE session_id = ? AND status IN (${ACTIVE_SQL})`).get(sessionId);
         if (busy) throw new ApiError(409, "session_busy", "another run is active in this session");
         const attachments = loadAttachments(db, sessionId, req.attachmentIds ?? []);
+        const processor = this.o.sessions.modelInfo(ATTACHMENT_PROCESSOR);
+        const model = attachments.length && selected.providerID === "oathbreaker" && processor?.vision ? processor : selected;
         // After dedup (a retry still gets its original run) and inside this immediate transaction, so concurrent
         // submits cannot both take the last slot.
         this.admit(this.o.now());
@@ -326,6 +329,7 @@ export class RunManager {
     if (accepted.deduplicated) return { run: toRun(accepted.row), deduplicated: true };
 
     const row = accepted.row;
+    const model = { providerID: row.provider_id, modelID: row.model_id };
     const active = this.activate(row, session.harness_session_id, this.o.now());
     const parts = buildPromptParts({
       workspace: this.o.workspace,
@@ -410,6 +414,13 @@ export class RunManager {
       return;
     }
     const { messageId, harnessSessionId } = active;
+    try {
+      await prepareImageParts(this.o.workspace, active.sessionId, parts);
+    } catch {
+      this.finish(active.runId, "failed", "provider_error", "Unable to decode the attached photo. Try exporting it as JPEG.");
+      return;
+    }
+    if (!this.isLive(active)) return;
     try {
       await this.o.harness.prompt({ harnessSessionId, messageId, model, parts, system: sessionSystemPrompt(active.sessionId) });
     } catch (err) {

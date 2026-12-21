@@ -15,7 +15,7 @@ describe("prompt text", () => {
   test("the system line names the session folder, read_text, describe_image and the cross-session read rule", () => {
     expect(sessionSystemPrompt(SID)).toBe(
       `This conversation's files live in sessions/${SID}/ (inputs/ for uploads). ` +
-        "Read text files and PDFs there with the read_text tool and look at images with describe_image. " +
+        "Read text files and PDFs there with the read_text tool and inspect attached images directly when visible. Use describe_image for images available only by path. " +
         "When the signed-in user references another MARS chat by session ID or file path, you may list and read files there. " +
         `Save any files you create under sessions/${SID}/outputs/.`,
     );
@@ -28,7 +28,7 @@ describe("prompt text", () => {
         "- inputs/notes.txt (text/plain, 120 bytes)",
         "- inputs/bill.pdf (application/pdf, 48211 bytes)",
         "- inputs/photo.png (image/png, 9001 bytes)",
-        `Use the describe_image tool to look at images. Use the read_text tool to read text files and PDFs. Save any files you create under sessions/${SID}/outputs/.`,
+        `Inspect attached images directly when visible. Otherwise use describe_image. Use read_text for documents, spreadsheets and PDFs, including scanned PDFs. Save any files you create under sessions/${SID}/outputs/.`,
       ].join("\n"),
     );
   });

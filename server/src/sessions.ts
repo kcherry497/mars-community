@@ -102,9 +102,27 @@ export class SessionStore {
     return this.o.db.query<{ id: string }, []>("SELECT id FROM sessions WHERE archived = 0").all().map((r) => r.id);
   }
 
+  defaultModel(): ModelRef | null {
+    const stored = this.o.db.query<{ value: string }, []>("SELECT value FROM kv WHERE key = 'default_model'").get();
+    if (stored) {
+      try {
+        return this.resolveModel(JSON.parse(stored.value), null);
+      } catch {
+        // An older, removed or malformed preference should not block new chats.
+      }
+    }
+    return this.o.defaultModel;
+  }
+
+  setDefaultModel(value: unknown): ModelRef {
+    const model = this.resolveModel(value, null);
+    this.o.db.query("INSERT OR REPLACE INTO kv(key,value) VALUES('default_model',?)").run(JSON.stringify(model));
+    return model;
+  }
+
   async create(req: CreateSessionRequest): Promise<Session> {
     const title = checkTitle(req.title) ?? DEFAULT_SESSION_TITLE;
-    const model = this.resolveModel(req.model, this.o.defaultModel);
+    const model = this.resolveModel(req.model, this.defaultModel());
     const { harnessSessionId } = await this.o.harness.createSession({ title, model });
     const id = newSessionId();
     await mkdir(inputsDir(this.o.workspace, id), { recursive: true });

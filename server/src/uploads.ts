@@ -23,6 +23,28 @@ export function sniffBinary(b: Uint8Array): Exclude<UploadMime, "text/plain"> | 
   if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP") return "image/webp";
   if (ascii(b, 4, 8) === "ftyp" && HEIC_BRANDS.has(ascii(b, 8, 12))) return "image/heic";
   if (ascii(b, 0, 5) === "%PDF-") return "application/pdf";
+  if (startsWith(b, [80, 75, 3, 4])) {
+    // Identify OOXML from bounded ZIP central-directory names, without inflating user data.
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    for (let end = b.length - 22; end >= Math.max(0, b.length - 65557); end--) {
+      if (view.getUint32(end, true) !== 0x06054b50 || end + 22 + view.getUint16(end + 20, true) !== b.length) continue;
+      const names = new Set<string>();
+      let at = view.getUint32(end + 16, true);
+      const count = view.getUint16(end + 10, true);
+      if (count > 4096) return null;
+      for (let i = 0; i < count; i++) {
+        if (at + 46 > end || view.getUint32(at, true) !== 0x02014b50) return null;
+        const n = view.getUint16(at + 28, true);
+        if (n > 1024 || at + 46 + n > end) return null;
+        names.add(ascii(b, at + 46, at + 46 + n));
+        at += 46 + n + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+      }
+      if (at !== end || !names.has("[Content_Types].xml")) return null;
+      if (names.has("word/document.xml")) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      if (names.has("xl/workbook.xml")) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      break;
+    }
+  }
   return null;
 }
 
@@ -49,6 +71,8 @@ const EXTENSIONS: Record<Exclude<UploadMime, "text/plain">, readonly string[]> =
   "image/gif": [".gif"],
   "image/heic": [".heic", ".heif"],
   "application/pdf": [".pdf"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
 };
 const BINARY_EXTENSIONS = new Set(Object.values(EXTENSIONS).flat());
 
