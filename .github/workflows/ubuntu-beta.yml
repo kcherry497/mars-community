@@ -1,0 +1,53 @@
+name: Package Ubuntu beta
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v0.1.0-beta.2']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check installer and assemble release
+        run: |
+          set -euo pipefail
+          bash -n install.sh
+          git diff --check
+          git archive --format=tar.gz --prefix=mars-community/ -o "$RUNNER_TEMP/mars-community-ubuntu.tar.gz" HEAD
+          cd "$RUNNER_TEMP"
+          sha256sum mars-community-ubuntu.tar.gz > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tar -xzf mars-community-ubuntu.tar.gz mars-community/install.sh
+          bash -n mars-community/install.sh
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0-beta.2'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Publish verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git archive --format=tar.gz --prefix=mars-community/ -o mars-community-ubuntu.tar.gz HEAD
+          sha256sum mars-community-ubuntu.tar.gz > SHA256SUMS
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --draft --prerelease --title 'MARS Community · Ubuntu beta 2' --notes 'The Ubuntu installer and README include the optional MARS referral for Oathbreaker AI. Existing API keys continue to work.'
+          fi
+          if [[ $(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft) == true ]]; then
+            gh release upload "$GITHUB_REF_NAME" mars-community-ubuntu.tar.gz SHA256SUMS --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false
+          fi
+          mkdir verify
+          gh release download "$GITHUB_REF_NAME" --dir verify --pattern 'mars-community-ubuntu.tar.gz' --pattern SHA256SUMS
+          cmp mars-community-ubuntu.tar.gz verify/mars-community-ubuntu.tar.gz
+          (cd verify && sha256sum -c SHA256SUMS)

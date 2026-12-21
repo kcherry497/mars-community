@@ -26,6 +26,10 @@ sudo env MARS_USERS=alice,bob MARS_ADDRESS=192.168.50.20 ./install.sh
 
 Substitute an address actually assigned to your VM. For unattended provisioning, pass the path to a protected file via `MARS_KEY_FILE`. The installer downloads pinned Bun and Electron archives and verifies their checksums, installs locked backend packages, starts systemd services, and prints the **downloads URL**, the **certificate fingerprint**, and the **enrollment command**.
 
+## Connect over Tailscale (optional)
+
+Install Tailscale on the Ubuntu VM and your desktop, then sign both devices into your own tailnet. On the VM, run `tailscale ip -4` and use that address for `MARS_ADDRESS` on the first install. Follow the certificate steps below for the HTTPS address the installer prints. [Tailscale setup guide](https://tailscale.com/download)
+
 ## Trust the server on each client
 
 This release uses a private installation CA. Copy **only the public certificate** from the VM using an SSH connection whose host key you have verified:
