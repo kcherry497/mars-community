@@ -12,6 +12,8 @@ When you attach a file, MARS sends that turn to GLM-5.3 Flash. The next plain-te
 
 ## Run the server with Docker
 
+Oathbreaker has reserved the creator code `myairelaysystem` for MARS. Activation is pending. You can use your existing Oathbreaker API key for either installation method.
+
 On a Linux **amd64** host, save your Oathbreaker API key in a private file called `provider.key` and set its permissions to `0600`. Set `MARS_ADDRESS` to the host's stable LAN or Tailscale IPv4 address. Use the same address and ordered account list when recreating the container.
 
 ```sh
