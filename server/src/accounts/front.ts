@@ -152,7 +152,7 @@ if (import.meta.main) {
   });
   const handle = accountHandler(accounts, backends, cfg.origin, Boolean(cfg.sendmail && emails.size));
   Bun.serve({
-    hostname: new URL(cfg.origin).hostname,
+    hostname: process.env.MARS_BIND ?? new URL(cfg.origin).hostname,
     tls: { cert: Bun.file("/etc/mars/tls/server.crt"), key: Bun.file("/etc/mars/tls/server.key") },
     port: cfg.port,
     idleTimeout: 0,
