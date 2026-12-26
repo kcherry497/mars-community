@@ -1,0 +1,77 @@
+{
+  "expo": {
+    "name": "MARS",
+    "slug": "mars",
+    "description": "My AI Relay System",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.kcherry.mars",
+      "versionCode": 1,
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.ACCESS_LOCAL_NETWORK"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.kcherry.mars",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Unlock your MARS account on this iPhone using Face ID.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Connects to your assistant server on your home Wi-Fi.",
+        "NSPhotoLibraryUsageDescription": "Lets you pick photos to send to your assistant.",
+        "NSPhotoLibraryAddUsageDescription": "Saves images your assistant made to your photo library.",
+        "NSCameraUsageDescription": "Lets you take a photo to send to your assistant, or scan the token QR code."
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#00041F"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Lets you pick photos to send to your assistant.",
+          "cameraPermission": "Lets you take a photo to send to your assistant, or scan the token QR code.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Lets you take a photo to send to your assistant, or scan the token QR code.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Lets you pick photos to send to your assistant.",
+          "savePhotosPermission": "Saves images your assistant made to your photo library.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
+    ]
+  }
+}

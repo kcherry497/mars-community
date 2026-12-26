@@ -2,6 +2,8 @@
 
 # MARS Community
 
+[Build the MARS iPhone app](apps/mobile/README.md) from source on macOS.
+
 MARS (My AI Relay System) runs a private, multi-user chat server on Ubuntu. Each account has its own history, workspace and model process. The installer builds two Electron desktop clients bound to your VM and serves them at its HTTPS download page. The server holds the provider key. Chat content sent for inference goes to Oathbreaker. Web searches and page fetches, when used, send their queries or URLs to the configured Exa service.
 
 **[Download the Ubuntu installer](https://github.com/kcherry497/mars-community/releases/download/v0.2.0-beta.1/mars-community-ubuntu.tar.gz)** · [Beta release and checksum](https://github.com/kcherry497/mars-community/releases/tag/v0.2.0-beta.1)

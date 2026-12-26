@@ -1,0 +1,4 @@
+# Standalone Expo app (not a root workspace member).
+# Expo/Metro need a flat node_modules: Bun's isolated linker breaks module resolution.
+[install]
+linker = "hoisted"

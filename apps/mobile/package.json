@@ -1,0 +1,49 @@
+{
+  "name": "ia-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "EXPO_IMAGE_UTILS_NO_SHARP=1 expo run:ios",
+    "ios:device": "EXPO_IMAGE_UTILS_NO_SHARP=1 expo run:ios --device",
+    "ios:release": "EXPO_IMAGE_UTILS_NO_SHARP=1 expo run:ios --device --configuration Release",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "export:web": "EXPO_IMAGE_UTILS_NO_SHARP=1 expo export --platform web",
+    "prebuild:ios": "bun run scripts/prebuild-ios.ts",
+    "build:android": "bun run scripts/build-android.ts",
+    "smoke:live": "bun run scripts/smoke-live.ts",
+    "serve:web": "bun run scripts/serve-web.ts",
+    "smoke:web": "bun run scripts/smoke-web.ts",
+    "token:qr": "bun run scripts/token-qr.ts"
+  },
+  "dependencies": {
+    "expo": "~58.1.4",
+    "expo-camera": "~58.0.15",
+    "expo-clipboard": "~58.0.4",
+    "expo-crypto": "~58.0.9",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-image-picker": "~58.0.10",
+    "expo-local-authentication": "~58.0.3",
+    "expo-media-library": "~58.0.15",
+    "expo-secure-store": "~58.0.4",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "marked": "^18.4.2",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.12",
+    "@types/react": "~19.3.0",
+    "react-dom": "19.3.0",
+    "react-native-web": "~0.21.4",
+    "toqr": "0.1.1",
+    "typescript": "~6.0.3",
+    "zxing-wasm": "3.1.9"
+  }
+}
