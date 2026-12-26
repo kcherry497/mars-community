@@ -6,13 +6,13 @@
 
 ![MARS browser client showing a sample astronomy chat](docs/screenshots/browser-chat.png)
 
-| Android · Connect to your server | Android · Sign in |
-| --- | --- |
-| ![Android server setup](docs/screenshots/android-server.png) | ![Android sign-in](docs/screenshots/android-login.png) |
+| iPhone · Setup | iPhone · QR enrollment | Android · Setup | Android · Sign in |
+| --- | --- | --- | --- |
+| ![iPhone server setup](docs/screenshots/iphone-server.png) | ![iPhone sign-in with QR enrollment](docs/screenshots/iphone-login.png) | ![Android server setup](docs/screenshots/android-server.png) | ![Android sign-in](docs/screenshots/android-login.png) |
 
 [Build the iPhone app](apps/mobile/README.md) · [Browser sign-in](docs/screenshots/browser-login.png)
 
-Screenshots use a sample conversation and an example server address. Android screens were captured in an emulator.
+The browser shows a sample conversation. The iPhone 17 Pro simulator and Android emulator show setup with an example server address.
 
 MARS (My AI Relay System) runs a private, multi-user chat server on Ubuntu. Each account has its own history, workspace and model process. The installer builds two Electron desktop clients bound to your VM and serves them at its HTTPS download page. The server holds the provider key. Chat content sent for inference goes to Oathbreaker. Web searches and page fetches, when used, send their queries or URLs to the configured Exa service.
 
