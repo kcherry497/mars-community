@@ -2,7 +2,17 @@
 
 # MARS Community
 
-[Build the MARS iPhone app](apps/mobile/README.md) from source on macOS.
+**One private AI server for your phone and browser.** Run MARS on Ubuntu, connect your inference provider once, and give each person a separate account. The provider key stays on the server. Chat content goes to the configured provider for inference.
+
+![MARS browser client showing a sample astronomy chat](docs/screenshots/browser-chat.png)
+
+| Android · Connect to your server | Android · Sign in |
+| --- | --- |
+| ![Android server setup](docs/screenshots/android-server.png) | ![Android sign-in](docs/screenshots/android-login.png) |
+
+[Build the iPhone app](apps/mobile/README.md) · [Browser sign-in](docs/screenshots/browser-login.png)
+
+Screenshots use a sample conversation and an example server address. Android screens were captured in an emulator.
 
 MARS (My AI Relay System) runs a private, multi-user chat server on Ubuntu. Each account has its own history, workspace and model process. The installer builds two Electron desktop clients bound to your VM and serves them at its HTTPS download page. The server holds the provider key. Chat content sent for inference goes to Oathbreaker. Web searches and page fetches, when used, send their queries or URLs to the configured Exa service.
 
