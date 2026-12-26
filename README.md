@@ -4,7 +4,9 @@
 
 **One private AI server for your phone and browser.** Run MARS on Ubuntu, connect your inference provider once, and give each person a separate account. The provider key stays on the server. Chat content goes to the configured provider for inference.
 
-![MARS browser client showing a sample astronomy chat](docs/screenshots/browser-chat.png)
+![MARS browser demo showing a question about stargazing and a reply streaming into the chat](docs/mars-demo.gif)
+
+This short demo uses the MARS browser client with a scripted reply. [View the still screenshot](docs/screenshots/browser-chat.png).
 
 | iPhone · Setup | iPhone · QR enrollment | Android · Setup | Android · Sign in |
 | --- | --- | --- | --- |
